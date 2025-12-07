@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVARS - Emergency Vehicle Alert & Response System</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="aert.css">
+</head>
+<body>
+    <!-- Particle Background -->
+    <div id="particles"></div>
+
+    <!-- Emergency Alert Overlay -->
+    <div id="emergency-overlay" class="emergency-overlay hidden">
+        <div class="overlay-content">
+            <div class="alert-circle">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring delay-1"></div>
+                <div class="pulse-ring delay-2"></div>
+                <div class="alert-icon">⚠️</div>
+            </div>
+            <h1 class="glitch" data-text="EMERGENCY VEHICLE APPROACHING">EMERGENCY VEHICLE APPROACHING</h1>
+            <div class="alert-details">
+                <div class="detail-item">
+                    <span class="label">VEHICLE TYPE</span>
+                    <span id="alert-vehicle-type" class="value">AMBULANCE</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">DISTANCE</span>
+                    <span id="alert-distance" class="value">1.2 KM</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">ETA</span>
+                    <span id="alert-eta" class="value">2 MIN</span>
+                </div>
+            </div>
+            <div class="alert-instruction">
+                <div class="instruction-icon">🚗</div>
+                <p>CLEAR THE ROAD IMMEDIATELY</p>
+                <div class="instruction-icon">🚗</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <div class="logo-text">
+                    <h1>EVARS</h1>
+                    <p>Emergency Vehicle Alert & Response System</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">📡</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="connection-status">ONLINE</span>
+                        <span class="stat-label">System Status</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🚨</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="active-alerts">0</span>
+                        <span class="stat-label">Active Alerts</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="mode-selector">
+                <div class="mode-option" id="civilian-mode" onclick="switchMode('civilian')">
+                    <div class="mode-icon">👤</div>
+                    <div class="mode-info">
+                        <h3>Civilian Mode</h3>
+                        <p>Receive emergency alerts</p>
+                    </div>
+                    <div class="mode-indicator active"></div>
+                </div>
+                <div class="mode-option" id="emergency-mode" onclick="switchMode('emergency')">
+                    <div class="mode-icon">🚨</div>
+                    <div class="mode-info">
+                        <h3>Emergency Vehicle</h3>
+                        <p>Broadcast your location</p>
+                    </div>
+                    <div class="mode-indicator"></div>
+                </div>
+            </div>
+
+            <!-- Emergency Controls -->
+            <div id="emergency-controls" class="emergency-controls hidden">
+                <div class="control-group">
+                    <label>Vehicle Type</label>
+                    <select id="vehicle-type" class="futuristic-select">
+                        <option value="ambulance">🚑 Ambulance</option>
+                        <option value="fire">🚒 Fire Truck</option>
+                        <option value="police">🚓 Police Vehicle</option>
+                    </select>
+                </div>
+                <button id="activate-alert" class="cyber-button" onclick="activateEmergency()">
+                    <span class="button-content">
+                        <span class="button-icon">⚡</span>
+                        <span>ACTIVATE EMERGENCY PROTOCOL</span>
+                    </span>
+                    <span class="button-glow"></span>
+                </button>
+                <button id="deactivate-alert" class="cyber-button deactivate hidden" onclick="deactivateEmergency()">
+                    <span class="button-content">
+                        <span class="button-icon">🛑</span>
+                        <span>DEACTIVATE ALERT</span>
+                    </span>
+                </button>
+            </div>
+
+            <!-- Location Info -->
+            <div class="location-panel">
+                <div class="location-header">
+                    <span class="location-icon">📍</span>
+                    <span>CURRENT LOCATION</span>
+                </div>
+                <div class="location-coords" id="user-location">Acquiring GPS signal...</div>
+                <div class="location-accuracy">
+                    <div class="accuracy-bar">
+                        <div class="accuracy-fill" id="accuracy-fill"></div>
+                    </div>
+                    <span id="accuracy-text">Accuracy: Calculating...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div class="map-wrapper">
+            <div class="map-header">
+                <h2>LIVE TRACKING MAP</h2>
+                <div class="map-controls">
+                    <button class="map-btn" onclick="centerMap()">📍 Center</button>
+                    <button class="map-btn" onclick="toggleSatellite()">🛰️ Satellite</button>
+                </div>
+            </div>
+            <div id="map" class="map-container"></div>
+            <div class="map-legend">
+                <div class="legend-item">
+                    <span class="legend-icon">📍</span>
+                    <span>Your Location</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-icon">🚑</span>
+                    <span>Ambulance</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-icon">🚒</span>
+                    <span>Fire Truck</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-icon">🚓</span>
+                    <span>Police</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Vehicles Grid -->
+        <div class="vehicles-section">
+            <div class="section-header">
+                <h2>ACTIVE EMERGENCY VEHICLES</h2>
+                <div class="refresh-indicator">
+                    <div class="refresh-icon">🔄</div>
+                    <span>Live Updates</span>
+                </div>
+            </div>
+            <div id="vehicles-grid" class="vehicles-grid">
+                <div class="no-vehicles-state">
+                    <div class="state-icon">✓</div>
+                    <p>No Emergency Vehicles Detected</p>
+                    <span>All clear in your area</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="alert-sound" loop>
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGGS57OihUBELTKXh8bllHAU2jdXvzn0pBSh+zPDhkj0JFF2z6OyrWBQLRp/g8r5sIQUrgs/y2Ik2CBhkuezooVARDEyl4fG5ZRwFNo3V7859KQUofsz" type="audio/wav">
+    </audio>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="alert.js"></script>
+</body>
+</html>
